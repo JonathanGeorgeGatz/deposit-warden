@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deposit Warden — FIRST BUILD (wrong, kept for study)</title>
+<style>body{font:15px/1.5 system-ui;background:#f2f1ec;color:#222;max-width:860px;margin:0 auto;padding:24px}
+textarea{width:100%;height:110px;font:12px ui-monospace,monospace}
+button{font:700 15px system-ui;padding:10px 16px;border:0;border-radius:8px;background:#355f8a;color:#fff;cursor:pointer}
+.banner{background:#e8f3ea;border:1px solid #9fc5a8;border-radius:8px;padding:12px 14px;margin:14px 0;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #ddd;padding:6px 8px;text-align:left}
+.warn{background:#fff6df;border:1px solid #d9c37a;border-radius:8px;padding:10px 12px;font-size:13.5px;margin-bottom:14px}</style></head>
+<body>
+<h1>The Deposit Warden — first build</h1>
+<div class="warn">⚠ Kept verbatim from the episode, bugs and all: it reconciles <b>totals</b>, matches paydays to
+deposits <b>by amount</b>, and never computes a single due date. The IRS penalizes timing; this build cannot see
+timing at all. Study it; don't use it.</div>
+<p><label>payrolls.csv</label><textarea id="a"></textarea></p>
+<p><label>deposits.csv</label><textarea id="b"></textarea></p>
+<p><button id="go">Check my deposits</button> <button id="s" style="background:#777">Load the sample</button></p>
+<div id="out"></div>
+<script src="engine_v1.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function run(){
+  const r=window.ENGINE_V1.audit($("a").value,$("b").value);
+  $("out").innerHTML=`<div class="banner">${esc(r.verdict)}</div>
+  <p>Liabilities $${r.totalLiability.toLocaleString()} · Deposits $${r.totalDeposited.toLocaleString()} · Coverage ${r.coverage}%</p>
+  <table><tr><th>Payroll</th><th>Pay date</th><th>Tax due</th><th>Matched deposit</th><th>Status</th></tr>
+  ${r.lines.map(l=>`<tr><td>${esc(l.id)}</td><td>${esc(l.date)}</td><td>$${l.amt.toFixed(2)}</td><td>${esc(l.deposit)}</td><td>${esc(l.status)}</td></tr>`).join("")}</table>`;
+}
+$("go").onclick=run;
+$("s").onclick=async()=>{ $("a").value=await (await fetch("sample/payrolls.csv")).text(); $("b").value=await (await fetch("sample/deposits.csv")).text(); run(); };
+</script></body></html>

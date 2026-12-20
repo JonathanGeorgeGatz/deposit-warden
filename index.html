@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Deposit Warden — free payroll tax deposit auditor · Build It With AI</title>
+<meta property="og:title" content="The Deposit Warden — free payroll tax deposit auditor">
+<meta property="og:description" content="The totals can match while every deposit is late. Your payroll register vs the IRS deposit calendar — penalties tiered 2%, 5%, 10%, before the notice arrives.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jonathangeorgegatz.github.io/deposit-warden/">
+<meta property="og:image" content="https://jonathangeorgegatz.github.io/deposit-warden/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Deposit Warden — free payroll tax deposit auditor">
+<meta name="twitter:description" content="The totals can match while every deposit is late. This page reads the calendar.">
+<meta name="twitter:image" content="https://jonathangeorgegatz.github.io/deposit-warden/og.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="24" rx="4" fill="%23f7f4ec" stroke="%232d3138" stroke-width="2"/><rect x="3" y="5" width="26" height="7" rx="4" fill="%23a0303c"/><circle cx="21" cy="21" r="6" fill="none" stroke="%23a0303c" stroke-width="2.4"/><rect x="8" y="18" width="5" height="5" rx="1" fill="%23166a7a"/></svg>'>
+<style>
+:root{--bg:#f7f4ec;--surface:#fffdf7;--ink:#2d3138;--mute:#646a74;--line:#ddd7c8;--rule:#cfc8b6;--brand:#a0303c;--teal:#166a7a;
+--f:Seravek,Optima,Candara,"Gill Sans","Segoe UI",system-ui,-apple-system,sans-serif;--m:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#15181d;--surface:#1c2027;--ink:#ece9df;--mute:#a2a8ae;--line:#2e333d;--rule:#39404c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);
+background-image:repeating-linear-gradient(to bottom,transparent 0 27px,color-mix(in srgb,var(--rule) 26%,transparent) 27px 28px)}
+.allt-strip{display:none}
+@media (max-width:560px){.allt-strip{display:flex;gap:6px;padding:10px 16px;font-size:14px;font-weight:600;color:inherit;text-decoration:none;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)}}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px 70px}
+.top{display:flex;align-items:center;gap:10px;padding:16px 0;border-bottom:2px solid var(--brand)}
+.logo{width:28px;height:28px;border-radius:7px;background:var(--brand);color:#fff;display:grid;place-items:center;font:800 13px var(--m)}
+.top b{font-weight:750}.top .sp{flex:1}
+.top a{color:var(--mute);text-decoration:none;font-weight:600;font-size:14px}
+.eyebrow{font:700 12px var(--m);letter-spacing:.12em;text-transform:uppercase;color:var(--brand);margin-top:34px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.04;letter-spacing:-.02em;margin:10px 0 12px;font-weight:760}
+.sub{color:var(--mute);font-size:17.5px;max-width:62ch}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 8px}
+.btn{display:inline-block;border-radius:9px;padding:13px 22px;font:700 16px var(--f);text-decoration:none}
+.btn.primary{background:var(--brand);color:#fff;box-shadow:0 6px 18px -8px var(--brand)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.note{font-size:13.5px;color:var(--mute);margin:6px 0 0}
+.cards{display:grid;gap:14px;grid-template-columns:1fr;margin-top:34px}
+@media(min-width:720px){.cards{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.card h2{margin:0 0 8px;font-size:17px}
+.card p,.card li{color:var(--mute);font-size:14.5px}
+.card ul{margin:0;padding-left:18px}
+.card code{font:13px var(--m)}
+.files{font:13.5px var(--m);line-height:1.9;color:var(--mute)}
+.files b{color:var(--ink)}
+footer{color:var(--mute);font-size:13px;margin-top:40px;border-top:1px solid var(--line);padding-top:16px}
+footer a{color:var(--mute)}
+</style>
+</head>
+<body>
+<a class="allt-strip" href="https://jonathangeorgegatz.github.io/tools/">← All free tools</a>
+<div class="wrap">
+  <div class="top"><div class="logo">15</div><b>The Deposit Warden</b><span class="sp"></span>
+    <a href="https://jonathangeorgegatz.github.io/tools/">More free tools</a></div>
+
+  <div class="eyebrow">Build It With AI · Episode 59 · free, no sign-up, runs offline</div>
+  <h1>The totals can match while every deposit is late.</h1>
+  <p class="sub">Payroll tax has two report cards. Whether you paid is the one everybody checks. <i>When</i> is the one
+  the IRS fines — 2%, 5%, then 10% of a deposit, per payday, on a calendar with its own holidays. This page reads your
+  payroll register's tax column against your bank's deposit log and judges every payday on that calendar, months before
+  any notice does.</p>
+
+  <div class="cta">
+    <a class="btn primary" href="tool.html">Open the tool</a>
+    <a class="btn ghost" href="Deposit_Warden_KIT.zip">Download everything (zip)</a>
+    <a class="btn ghost" href="prompts.html">The exact prompts</a>
+  </div>
+  <p class="note">One HTML file. No internet needed once it loads, no account, nothing you paste leaves your machine.</p>
+
+  <div class="cards">
+    <div class="card"><h2>What it finds</h2>
+      <ul>
+        <li>Deposits that landed <b>late</b>, with the exact statutory tier each one earned (2% · 5% · 10%)</li>
+        <li>Paydays whose deposit was <b>never made</b> — with the day the penalty tier doubles</li>
+        <li><b>Short</b> deposits — and the ones the IRS's own safe-harbor rule forgives</li>
+        <li>Due dates moved by weekends and all fifteen federal holidays (Emancipation Day included)</li>
+        <li>The <b>next deposits coming due</b>, before they cost anything</li>
+      </ul></div>
+    <div class="card"><h2>What's in the folder</h2>
+      <div class="files">
+        <b>tool.html</b> — the finished page<br>
+        <b>SPEC.md</b> — the written contract the build follows<br>
+        <b>checker.py</b> — an independent Python rebuild of the same rules<br>
+        <b>v1.html · v2.html</b> — both wrong drafts, kept runnable<br>
+        <b>prompts.txt</b> — the prompts, word for word<br>
+        <b>sample/</b> — a full sample year, including a wrecked export
+      </div></div>
+    <div class="card"><h2>How to run it on your own books</h2>
+      <ul>
+        <li>Export the payroll register's federal tax summary: <code>Payroll, Pay Date, Tax Due</code></li>
+        <li>Export the bank or EFTPS log: <code>Deposit, Date, Amount, For</code></li>
+        <li>Different column names? Hand your file and prompts.txt to an AI assistant and ask it to rename the headers.</li>
+        <li>Set the schedule dial to what the IRS says you are — not what last year's habit says.</li>
+      </ul></div>
+    <div class="card"><h2>Honest limits</h2>
+      <ul>
+        <li>No $100,000 next-day rule; no state schedules; no Form 944 annual filers.</li>
+        <li>After an IRS notice the late tier becomes 15% — this page stops at 10% because it never sees notices.</li>
+        <li>It estimates exposure; whether a penalty is assessed or abated is between you, your accountant and the IRS.</li>
+        <li>Not tax, legal or accounting advice. The sample business is fictional.</li>
+      </ul></div>
+  </div>
+
+  <footer>Built on camera on the <a href="https://www.youtube.com/@jonathangatz">Build It With AI</a> channel — watch the build,
+  steal the prompts. It reads your files and changes nothing.</footer>
+</div>
+</body>
+</html>

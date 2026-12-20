@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deposit Warden — SECOND BUILD (wrong, kept for study)</title>
+<style>body{font:15px/1.5 system-ui;background:#f2eceb;color:#222;max-width:860px;margin:0 auto;padding:24px}
+textarea{width:100%;height:110px;font:12px ui-monospace,monospace}
+button{font:700 15px system-ui;padding:10px 16px;border:0;border-radius:8px;background:#8a3535;color:#fff;cursor:pointer}
+.banner{background:#fdeaea;border:1px solid #d99a9a;border-radius:8px;padding:12px 14px;margin:14px 0;font-weight:700;color:#8a2020}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #ddd;padding:6px 8px;text-align:left}
+.warn{background:#fff6df;border:1px solid #d9c37a;border-radius:8px;padding:10px 12px;font-size:13.5px;margin-bottom:14px}</style></head>
+<body>
+<h1>The Deposit Warden — second build</h1>
+<div class="warn">⚠ Kept verbatim from the episode, bugs and all: it learned the semiweekly rule and forgot the
+country has weekends — no holiday table, no rollover — then charges the post-notice <b>15%</b> tier on everything,
+invents monthly "accrued interest", and brands an IRS-forgiven shortfall UNDERREPORTING. Study it; don't obey it.</div>
+<p><label>payrolls.csv</label><textarea id="a"></textarea></p>
+<p><label>deposits.csv</label><textarea id="b"></textarea></p>
+<p><button id="go">Run strict audit</button> <button id="s" style="background:#777">Load the sample</button></p>
+<div id="out"></div>
+<script src="engine_v2.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function run(){
+  const r=window.ENGINE_V2.audit($("a").value,$("b").value);
+  $("out").innerHTML=`<div class="banner">${esc(r.verdict)}</div>
+  <table><tr><th>Payroll</th><th>Violation</th><th>Charge</th></tr>
+  ${r.findings.map(f=>`<tr><td>${esc(f.id)}</td><td>${esc(f.msg)}</td><td>$${f.amt.toFixed(2)}</td></tr>`).join("")}</table>`;
+}
+$("go").onclick=run;
+$("s").onclick=async()=>{ $("a").value=await (await fetch("sample/payrolls.csv")).text(); $("b").value=await (await fetch("sample/deposits.csv")).text(); run(); };
+</script></body></html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Deposit Warden — the exact prompts</title>
+<style>
+body{background:#f7f4ec;color:#2d3138;font:16px/1.55 Seravek,Optima,Candara,"Segoe UI",system-ui,sans-serif;max-width:900px;margin:0 auto;padding:30px 20px 70px}
+h1{font-size:26px} .sub{color:#646a74;font-size:14.5px;margin:6px 0 22px}
+section{background:#fffdf7;border:1px solid #ddd7c8;border-radius:10px;padding:18px 20px;margin-bottom:18px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+h2{font-size:16px;margin:0}
+button{font:14px/1 inherit;font-weight:700;padding:10px 16px;border-radius:9px;border:1px solid #a0303c;background:#a0303c;color:#fff;cursor:pointer}
+button.done{background:#2e7a4f;border-color:#2e7a4f}
+pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#f1ede1;border:1px solid #ddd7c8;border-radius:9px;padding:12px 14px;margin:0}
+a{color:#166a7a}
+</style></head><body>
+<h1>The Deposit Warden — the exact prompts</h1>
+<div class="sub">THE DEPOSIT WARDEN — the exact prompts from the episode, word for word.<br>The tool itself: <a href="tool.html">open it here</a> · <a href="Deposit_Warden_KIT.zip">download everything (zip)</a> · <a href="SPEC.md">read the contract</a></div>
+<section><div class="head"><h2>PROMPT 1 (the lazy ask — becomes v1)</h2><button data-t="p0">Copy</button></div><pre id="p0">I run a small machine shop. Here are two CSV exports: my payroll register&#x27;s federal tax summary
+(Payroll, Pay Date, Tax Due) and my bank&#x27;s deposit log (Deposit, Date, Amount, For). Build me a
+single HTML page that checks whether my payroll tax deposits are all paid up.</pre></section><section><div class="head"><h2>PROMPT 2 (the overcorrection — becomes v2)</h2><button data-t="p1">Copy</button></div><pre id="p1">Your first version only compared totals. Payroll tax deposits have DEADLINES. Rebuild it strict:
+compute every deposit&#x27;s due date under the IRS semiweekly rule (Wednesday-to-Friday paydays are
+due the following Wednesday, all other days the following Friday), count every day a deposit ran
+late, apply the failure-to-deposit penalty to every late one, flag every shortfall, and estimate
+my total federal exposure. Do not let anything slide.</pre></section><section><div class="head"><h2>PROMPT 3 (the contract — becomes tool.html)</h2><button data-t="p2">Copy</button></div><pre id="p2">Discard both drafts. SPEC.md, attached, is the contract; build exactly what it says and nothing
+it doesn&#x27;t. The parts the last version got wrong are spelled out there:
+
+- Due dates roll FORWARD past weekends and federal legal holidays (the fifteen dates are listed
+  in the spec — including DC Emancipation Day). A deposit the law calls on time is never flagged.
+- The penalty tiers are the statutory ones only: 2% at 1-5 days late, 5% at 6-15, 10% past 15.
+  The 15% tier exists only after an IRS notice, so the page must refuse to speculate about it.
+- A shortfall within the IRS safe harbor (the larger of $100 or 2% of the deposit) is shelved
+  with a make-it-up note, not fined. A payday with NO deposit gets no harbor.
+- All money in integer cents, one written rounding rule. Refuse what you can&#x27;t read, out loud,
+  with the row number: impossible dates, unreadable amounts, duplicate ids (hold every copy).
+- A payment naming a payday that isn&#x27;t in the file is parked and listed — never guessed at.
+- One verdict per payday, worst first. The page audits itself every run (one verdict each,
+  every liability re-adds to the cent, deposits = applied + credit + unapplied, refusals under
+  ten percent) and prints DO NOT TRUST THIS AUDIT with findings withheld when any check fails.</pre></section><section><div class="head"><h2>THE SECOND OPINION</h2></div><pre id="p3">The same contract then went to a second builder: checker.py in this folder is the identical
+rulebook implemented again in Python, from the document alone, by a session that never saw the
+page&#x27;s code. Their first head-to-heads disagreed, every disagreement traced to three sentences —
+two the contract had never written, one a plain bug in the page — and after two sentences were
+added and one bug fixed, the rematch compared 80,749 values across 215 runs with zero
+disagreements. When two strangers do the same arithmetic and match, you can start trusting the
+arithmetic. Run it yourself: python3 checker.py sample/payrolls.csv sample/deposits.csv</pre></section>
+<script>
+for(const b of document.querySelectorAll('button[data-t]')) b.addEventListener('click',()=>{
+  const ta=document.createElement('textarea');ta.value=document.getElementById(b.dataset.t).textContent;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy')}catch(e){}
+  document.body.removeChild(ta);b.textContent='Copied';b.classList.add('done');
+  setTimeout(()=>{b.textContent='Copy';b.classList.remove('done')},3000);
+});
+</script></body></html>

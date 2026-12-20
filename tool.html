@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Deposit Warden · Build It With AI</title>
+<meta property="og:title" content="The Deposit Warden — free payroll tax deposit auditor">
+<meta property="og:description" content="Your payroll register vs your deposit log, judged on the IRS deposit calendar. On time, late, short, or never — with the penalty tier each one earned. Runs offline.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jonathangeorgegatz.github.io/deposit-warden/tool.html">
+<meta property="og:image" content="https://jonathangeorgegatz.github.io/deposit-warden/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Deposit Warden — free payroll tax deposit auditor">
+<meta name="twitter:description" content="The totals can match while every deposit is late. This page reads the calendar.">
+<meta name="twitter:image" content="https://jonathangeorgegatz.github.io/deposit-warden/og.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="24" rx="4" fill="%23f7f4ec" stroke="%232d3138" stroke-width="2"/><rect x="3" y="5" width="26" height="7" rx="4" fill="%23a0303c"/><circle cx="21" cy="21" r="6" fill="none" stroke="%23a0303c" stroke-width="2.4"/><rect x="8" y="18" width="5" height="5" rx="1" fill="%23166a7a"/></svg>'>
+<style>
+:root{
+  --bg:#f7f4ec; --surface:#fffdf7; --surface-2:#f1ede1; --ink:#2d3138; --mute:#646a74; --dim:#8d929b; --line:#ddd7c8; --rule:#cfc8b6;
+  --brand:#a0303c; --brand-ink:#fff; --teal:#166a7a;
+  --good:#2e7a4f; --good-bg:#e9f3ec; --warn:#a2680f; --warn-bg:#f8efdb; --bad:#a0303c; --bad-bg:#f8e7e6; --info:#2a5d8f; --info-bg:#e8eff7;
+  --r:10px; --shadow:0 1px 2px rgba(45,42,30,.06),0 10px 26px -14px rgba(45,42,30,.22);
+  --f:Seravek,Optima,Candara,"Gill Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --m:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#15181d; --surface:#1c2027; --surface-2:#232833; --ink:#ece9df; --mute:#a2a8ae; --dim:#737a84; --line:#2e333d; --rule:#39404c;
+  --good-bg:#15281d; --warn-bg:#2b2210; --bad-bg:#301518; --info-bg:#15202e; --shadow:0 1px 2px rgba(0,0,0,.35),0 12px 30px -14px rgba(0,0,0,.6);}}
+:root[data-theme=dark]{--bg:#15181d; --surface:#1c2027; --surface-2:#232833; --ink:#ece9df; --mute:#a2a8ae; --dim:#737a84; --line:#2e333d; --rule:#39404c;
+  --good-bg:#15281d; --warn-bg:#2b2210; --bad-bg:#301518; --info-bg:#15202e; --shadow:0 1px 2px rgba(0,0,0,.35),0 12px 30px -14px rgba(0,0,0,.6);}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f);-webkit-font-smoothing:antialiased;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 27px,color-mix(in srgb,var(--rule) 26%,transparent) 27px 28px)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+@media(min-width:760px){.wrap{padding:0 28px}}
+.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:2px solid var(--brand)}
+.bar .wrap{display:flex;align-items:center;gap:12px;height:56px}
+.logo{width:28px;height:28px;border-radius:7px;background:var(--brand);display:grid;place-items:center;color:#fff;flex:none;font:800 13px var(--m)}
+.bar b{font-weight:750;letter-spacing:-.01em}
+.bar .sp{flex:1}
+.pill{font:600 12px var(--m);color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.pill.ok{color:var(--good);border-color:color-mix(in srgb,var(--good) 35%,var(--line))}
+.lnk{color:var(--mute);text-decoration:none;font-weight:600;font-size:14px}
+.lnk:hover{color:var(--ink)}
+@media(max-width:560px){.hide-s{display:none}}
+.allt-strip{display:none}
+@media (max-width:560px){.allt-strip{display:flex;align-items:center;gap:6px;position:relative;z-index:60;padding:10px max(16px,env(safe-area-inset-left,0px));font-size:14px;font-weight:600;line-height:1.2;color:inherit;text-decoration:none;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)}}
+@media print{.allt-strip{display:none!important}}
+.hero{padding:34px 0 16px}
+.eyebrow{font:700 12px var(--m);letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
+h1{font-size:clamp(28px,4.6vw,44px);line-height:1.05;letter-spacing:-.02em;margin:10px 0;font-weight:760}
+.sub{color:var(--mute);font-size:17px;max-width:64ch;margin:0}
+#fict{display:none;margin-top:10px;font:700 11px var(--m);letter-spacing:.08em;text-transform:uppercase;color:var(--warn);border:1px solid var(--warn);border-radius:7px;padding:4px 10px;max-width:100%;width:fit-content}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.grid2{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+.drop{position:relative;padding:18px;border:1.5px dashed var(--rule);border-radius:var(--r);background:var(--surface);transition:border-color .15s,background .15s;cursor:pointer;min-height:132px;display:flex;flex-direction:column;gap:6px}
+.drop:hover,.drop.over{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 5%,var(--surface))}
+.drop.loaded{border-style:solid;border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+.drop h3{margin:0;font-size:15px}
+.drop .hint{color:var(--mute);font-size:13px}
+.drop .cols{font:12px var(--m);color:var(--dim)}
+.drop .state{margin-top:auto;font:600 13px var(--f);color:var(--good)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 8px}
+.btn{appearance:none;border:0;border-radius:9px;padding:11px 18px;font:700 15px var(--f);cursor:pointer;transition:transform .1s,box-shadow .15s,background .15s;min-height:40px}
+.btn.primary{background:var(--brand);color:var(--brand-ink);box-shadow:0 6px 18px -8px var(--brand)}
+.btn.primary:hover{transform:translateY(-1px)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.dials{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0}
+.dial{display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:190px}
+.dial label{font:700 11px var(--m);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.dial select{font:600 14px var(--f);color:var(--ink);background:transparent;border:0;outline:0;padding:0;min-height:24px}
+.dial .n{font-size:12px;color:var(--dim)}
+.banner{display:flex;gap:14px;align-items:flex-start;border-radius:var(--r);padding:16px 18px;margin:22px 0 14px;border:1px solid}
+.banner .ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900}
+.banner h2{margin:0;font-size:19px;letter-spacing:-.01em}
+.banner p{margin:4px 0 0;color:var(--mute)}
+.banner.bad{background:var(--bad-bg);border-color:color-mix(in srgb,var(--bad) 35%,transparent)} .banner.bad .ic{background:var(--bad)} .banner.bad h2{color:var(--bad)}
+.banner.good{background:var(--good-bg);border-color:color-mix(in srgb,var(--good) 35%,transparent)} .banner.good .ic{background:var(--good)} .banner.good h2{color:var(--good)}
+.banner.amber{background:var(--warn-bg);border-color:color-mix(in srgb,var(--warn) 35%,transparent)} .banner.amber .ic{background:var(--warn)} .banner.amber h2{color:var(--warn)}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:860px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{padding:16px 16px 14px}
+.kpi .k{font:700 11px var(--m);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.kpi .v{font-size:27px;font-weight:800;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums;font-family:var(--m)}
+.kpi .d{color:var(--mute);font-size:13px;margin-top:2px}
+.kpi.hot .v{color:var(--bad)}
+/* THE QUARTER WALL — the signature visual: three month grids; due dates circled, deposits stamped */
+.wall{padding:16px;overflow-x:auto}
+.wall .months{display:grid;grid-template-columns:repeat(3,minmax(190px,1fr));gap:16px;min-width:620px}
+@media(max-width:700px){.wall .months{grid-template-columns:1fr;min-width:0}}
+.month h4{margin:0 0 6px;font:700 12px var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.mgrid .dh{font:700 9px var(--m);color:var(--dim);text-align:center;padding:2px 0}
+.cell{position:relative;aspect-ratio:1;border:1px solid color-mix(in srgb,var(--rule) 45%,transparent);border-radius:4px;font:600 10px var(--m);color:var(--dim);padding:2px 3px;background:var(--surface)}
+.cell.off{visibility:hidden}
+.cell.we{background:var(--surface-2)}
+.cell.pay::after{content:"";position:absolute;left:3px;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--teal)}
+.cell.due{box-shadow:inset 0 0 0 2px var(--good);border-radius:50%}
+.cell.due.miss{box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad);font-weight:800}
+.cell.due.open{box-shadow:inset 0 0 0 2px var(--warn)}
+.cell.landed{background:color-mix(in srgb,var(--teal) 16%,var(--surface))}
+.cell.landed.late{background:color-mix(in srgb,var(--bad) 14%,var(--surface))}
+.wall .keys{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:12px;color:var(--mute)}
+.wall .keys span{display:inline-flex;align-items:center;gap:5px}
+.k-dot{width:7px;height:7px;border-radius:50%;background:var(--teal)}
+.k-ring{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--good)}
+.k-ringbad{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--bad)}
+.k-land{width:11px;height:11px;border-radius:3px;background:color-mix(in srgb,var(--teal) 25%,var(--surface))}
+.k-landlate{width:11px;height:11px;border-radius:3px;background:color-mix(in srgb,var(--bad) 20%,var(--surface))}
+.wall .tails{margin:10px 0 0;padding:0;list-style:none;font:12.5px var(--m);color:var(--mute)}
+.wall .tails li{padding:3px 0}
+.wall .tails b{color:var(--bad)}
+.sec{margin:26px 0 10px;display:flex;align-items:baseline;gap:10px}
+.sec h2{margin:0;font-size:18px;letter-spacing:-.01em}
+.sec .n{font:600 12px var(--m);color:var(--dim)}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font:700 11px var(--m);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-family:var(--m)}
+td code{font:12.5px var(--m)}
+td .why{color:var(--mute);font-size:13px;margin-top:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:700 11px var(--m);letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.chip.bad{background:var(--bad-bg);color:var(--bad)} .chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.info{background:var(--info-bg);color:var(--info)} .chip.good{background:var(--good-bg);color:var(--good)} .chip.dim{background:var(--surface-2);color:var(--mute)}
+.list{margin:0;padding:0;list-style:none}
+.list li{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;gap:10px;font-size:14px}
+.list li:last-child{border-bottom:0}
+.list code{font:12px var(--m);color:var(--dim);flex:none;min-width:84px}
+.audit{display:flex;flex-wrap:wrap;gap:8px;padding:14px}
+.empty{padding:34px 18px;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.scope{padding:16px 18px;font-size:13.5px;color:var(--mute)}
+.scope b{color:var(--ink)}
+.scope ul{margin:8px 0 0;padding-left:18px}
+footer{color:var(--dim);font-size:13px;padding:30px 0 50px}
+footer a{color:var(--mute)}
+.fade{animation:fade .3s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.bar,.actions,.dials,.grid2,.hero .sub,footer,#scopecard{display:none!important} body{background:#fff} .card{box-shadow:none}}
+</style>
+</head>
+<body>
+<a class="allt-strip" href="https://jonathangeorgegatz.github.io/tools/">← All free tools</a>
+<header class="bar"><div class="wrap">
+  <div class="logo">15</div>
+  <b>The Deposit Warden</b><span class="pill ok hide-s">● runs offline · files stay on your computer</span>
+  <span class="sp"></span>
+  <a class="lnk hide-s" href="https://jonathangeorgegatz.github.io/tools/" target="_blank" rel="noopener">More free tools</a>
+  <button class="btn ghost" id="theme" style="padding:7px 10px" aria-label="Toggle dark mode">◐</button>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Build It With AI · free tool · Episode 59</div>
+    <h1>The totals can match while every deposit is late.</h1>
+    <p class="sub">Your payroll register's tax column against your bank's deposit log, judged on the federal deposit
+    calendar — monthly or semiweekly, weekends and federal holidays handled. Every payday comes back on time, late
+    (with the 2%, 5% or 10% tier it earned), short, or never made — and the next due dates are listed before they cost
+    anything. Nothing you paste leaves this page.</p>
+    <div id="fict">sample business · fictional · problems planted to test the build</div>
+  </section>
+
+  <div class="grid2">
+    <label class="drop" id="dropA"><input type="file" accept=".csv,text/csv" id="fileA">
+      <h3>1 · Payroll register — federal tax summary (CSV)</h3><div class="hint">Drop the file here or click to choose.</div>
+      <div class="cols">Payroll, Pay Date, Tax Due</div><div class="state" id="stateA"></div></label>
+    <label class="drop" id="dropB"><input type="file" accept=".csv,text/csv" id="fileB">
+      <h3>2 · Deposit log — bank or EFTPS export (CSV)</h3><div class="hint">Drop the file here or click to choose.</div>
+      <div class="cols">Deposit, Date, Amount, For</div><div class="state" id="stateB"></div></label>
+  </div>
+
+  <div class="dials">
+    <div class="dial"><label for="d_sched">Your deposit schedule</label>
+      <select id="d_sched"><option value="semiweekly" selected>semiweekly (over $50k lookback)</option><option value="monthly">monthly ($50k or less)</option></select>
+      <span class="n">the IRS letter, not last year's habit</span></div>
+    <div class="dial"><label for="d_match">Unlabeled payments belong to</label>
+      <select id="d_match"><option value="oldest" selected>the oldest unpaid payday</option><option value="nearest">the payday just before them</option><option value="park">don't guess — park them</option></select>
+      <span class="n">an assumption, and the page says so</span></div>
+    <div class="dial"><label for="d_floor">Spotlight floor</label>
+      <select id="d_floor"><option value="0" selected>$0 — everything counts</option><option value="5000">$50 — shelve the pennies</option><option value="25000">$250 — only the big ones</option></select>
+      <span class="n">shelved money stays listed</span></div>
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="run" disabled>Read the calendar</button>
+    <button class="btn ghost" id="sample">Try the sample business</button>
+    <span class="sp" style="flex:1"></span>
+    <button class="btn ghost" id="csv" disabled>Download findings (CSV)</button>
+    <button class="btn ghost" id="print" disabled>Print / PDF</button>
+  </div>
+
+  <div id="out"><div class="card empty fade"><b>Nothing audited yet</b>Load your two files, or press “Try the sample business” to see a full year judged on made-up data.</div></div>
+
+  <div class="card scope" id="scopecard" style="margin-top:22px"><b>What this page will not pretend to know.</b>
+    <ul>
+      <li>The $100,000 next-day rule — a single payday that big has rules this page does not model.</li>
+      <li>Anything after an IRS notice. Once a notice exists, the late tier becomes <b>15%</b>; this page stops at 10% because it never sees notice dates.</li>
+      <li>State deposit schedules, and Form 944 annual filers.</li>
+      <li>Whether a penalty will actually be assessed or abated — first-time abatement exists, and asking for it is a phone call, not software.</li>
+    </ul>
+  </div>
+
+  <footer>Made on the <a href="https://www.youtube.com/@jonathangatz" target="_blank" rel="noopener">Build It With AI</a> channel.
+  It reads your files and changes nothing. A red date is a question to settle this week, not a bill — and this is not tax, legal or
+  accounting advice. The sample business (Fallowfield Machine Works) is fictional.</footer>
+</main>
+
+<script>// The Deposit Warden — final engine (Episode 59). All money in integer cents; all date math on
+// integer day counts; every division through halfUpDiv so two implementations cannot drift.
+// window.ENGINE.audit(payrollCsv, depositCsv, settings) -> report object. SPEC.md is the law.
+(function (root) {
+  "use strict";
+  const DEF = { schedule: "semiweekly", match: "oldest", floor: 0 };
+
+  // ---------- csv ----------
+  function splitCsv(text) {
+    const rows = [];
+    let row = [], cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+      else if (ch !== "\r") cell += ch;
+    }
+    if (cell.length || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(r => r.length > 1 || (r[0] || "").trim() !== "");
+  }
+
+  // ---------- integers ----------
+  const halfUpDiv = (a, b) => Math.floor((2 * a + b) / (2 * b));
+  const pctTenths = (delta, base) => (delta < 0 ? -1 : 1) * halfUpDiv(Math.abs(delta) * 1000, base);
+  function cents(s) {
+    const m = /^\s*\$?\s*(-?)([0-9][0-9,]*)(?:\.([0-9]{1,2}))?\s*$/.exec(s || "");
+    if (!m || m[1] === "-") return null;
+    const frac = m[3] ? (m[3].length === 1 ? +m[3] * 10 : +m[3]) : 0;
+    return parseInt(m[2].replace(/,/g, ""), 10) * 100 + frac;
+  }
+
+  // ---------- dates ----------
+  // days since 1970-01-01 (civil); dow 0=Sun..6=Sat via (days+4) mod 7
+  function daysFromCivil(y, m, d) {
+    y -= m <= 2 ? 1 : 0;
+    const era = Math.floor((y >= 0 ? y : y - 399) / 400);
+    const yoe = y - era * 400;
+    const doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+    const doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  function civilFromDays(z) {
+    z += 719468;
+    const era = Math.floor((z >= 0 ? z : z - 146096) / 146097);
+    const doe = z - era * 146097;
+    const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    const y = yoe + era * 400;
+    const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    const mp = Math.floor((5 * doy + 2) / 153);
+    const d = doy - Math.floor((153 * mp + 2) / 5) + 1;
+    const m = mp + (mp < 10 ? 3 : -9);
+    return [y + (m <= 2 ? 1 : 0), m, d];
+  }
+  const leap = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  const MDAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  function parseDate(s) {
+    const m = /^\s*(\d{4})-(\d{2})-(\d{2})\s*$/.exec(s || "");
+    if (!m) return null;
+    const y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1) return null;
+    const dim = mo === 2 && leap(y) ? 29 : MDAYS[mo - 1];
+    if (d > dim) return null;
+    return daysFromCivil(y, mo, d);
+  }
+  const iso = z => { const [y, m, d] = civilFromDays(z); return String(y).padStart(4, "0") + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0"); };
+  const dow = z => ((z % 7) + 7 + 4) % 7; // 0=Sun..6=Sat
+  const HOLIDAYS = new Set(["2025-12-25", "2026-01-01", "2026-01-19", "2026-02-16", "2026-04-16",
+    "2026-05-25", "2026-06-19", "2026-07-03", "2026-09-07", "2026-10-12", "2026-11-11",
+    "2026-11-26", "2026-12-25", "2027-01-01", "2027-01-18"].map(s => parseDate(s)));
+  function businessRoll(z) { while (dow(z) === 0 || dow(z) === 6 || HOLIDAYS.has(z)) z += 1; return z; }
+  const PAY_MIN = parseDate("2025-12-01"), PAY_MAX = parseDate("2026-12-31");
+  const DEP_MIN = PAY_MIN, DEP_MAX = parseDate("2027-01-31");
+
+  function dueDate(payZ, schedule) {
+    let due;
+    if (schedule === "monthly") {
+      const [y, m] = civilFromDays(payZ);
+      const ny = m === 12 ? y + 1 : y, nm = m === 12 ? 1 : m + 1;
+      due = daysFromCivil(ny, nm, 15);
+    } else {
+      const w = dow(payZ); // Wed/Thu/Fri (3,4,5) -> following Wednesday; Sat..Tue -> following Friday
+      if (w === 3) due = payZ + 7; else if (w === 4) due = payZ + 6; else if (w === 5) due = payZ + 5;
+      else if (w === 6) due = payZ + 6; else if (w === 0) due = payZ + 5; else if (w === 1) due = payZ + 4; else due = payZ + 3;
+    }
+    return businessRoll(due);
+  }
+
+  const tierOf = days => days <= 0 ? 0 : days <= 5 ? 2 : days <= 15 ? 5 : 10;
+
+  // ---------- parse ----------
+  function parse(payrollCsv, depositCsv) {
+    const refused = [], held = [];
+    const pr = splitCsv(payrollCsv), dr = splitCsv(depositCsv);
+    if (!pr.length || !dr.length) throw new Error("Paste both files (or load the sample business).");
+    const ph = pr[0].map(s => s.trim().toLowerCase());
+    const dh = dr[0].map(s => s.trim().toLowerCase());
+    for (const n of ["payroll", "pay date", "tax due"]) if (ph.indexOf(n) === -1) throw new Error("The payroll file is missing a \u201C" + n + "\u201D column.");
+    for (const n of ["deposit", "date", "amount", "for"]) if (dh.indexOf(n) === -1) throw new Error("The deposit file is missing a \u201C" + n + "\u201D column.");
+    const pi = Object.fromEntries(ph.map((n, i) => [n, i])), di = Object.fromEntries(dh.map((n, i) => [n, i]));
+
+    const pSeen = new Map(); // idLower -> [rows]
+    let payrollRows = 0;
+    const pRecs = [];
+    for (let r = 1; r < pr.length; r++) {
+      payrollRows++;
+      const row = pr[r], ln = r + 1;
+      const id = (row[pi["payroll"]] || "").trim();
+      const dz = parseDate(row[pi["pay date"]]);
+      const amt = cents(row[pi["tax due"]]);
+      if (!id) { refused.push({ file: "payrolls", line: ln, id: "(blank)", reason: "no payroll id" }); continue; }
+      if (dz === null) { refused.push({ file: "payrolls", line: ln, id, reason: "pay date unreadable or not a real calendar day: \u201C" + (row[pi["pay date"]] || "") + "\u201D" }); continue; }
+      if (dz < PAY_MIN || dz > PAY_MAX) { refused.push({ file: "payrolls", line: ln, id, reason: "pay date outside the window this page knows the federal holiday calendar for" }); continue; }
+      if (amt === null || amt < 1) { refused.push({ file: "payrolls", line: ln, id, reason: "tax due unreadable: \u201C" + (row[pi["tax due"]] || "") + "\u201D" }); continue; }
+      const rec = { id, idL: id.toLowerCase(), line: ln, payZ: dz, liability: amt };
+      pRecs.push(rec);
+      if (!pSeen.has(rec.idL)) pSeen.set(rec.idL, []);
+      pSeen.get(rec.idL).push(rec);
+    }
+    const payrolls = [];
+    for (const rec of pRecs) {
+      if (pSeen.get(rec.idL).length > 1) held.push({ file: "payrolls", line: rec.line, id: rec.id, reason: "duplicate payroll id — all copies held" });
+      else payrolls.push(rec);
+    }
+
+    const dSeen = new Map();
+    let depositRows = 0;
+    const dRecs = [];
+    for (let r = 1; r < dr.length; r++) {
+      depositRows++;
+      const row = dr[r], ln = r + 1;
+      const id = (row[di["deposit"]] || "").trim();
+      const dz = parseDate(row[di["date"]]);
+      const amt = cents(row[di["amount"]]);
+      const forId = (row[di["for"]] || "").trim();
+      if (!id) { refused.push({ file: "deposits", line: ln, id: "(blank)", reason: "no deposit id" }); continue; }
+      if (dz === null) { refused.push({ file: "deposits", line: ln, id, reason: "date unreadable or not a real calendar day: \u201C" + (row[di["date"]] || "") + "\u201D" }); continue; }
+      if (dz < DEP_MIN || dz > DEP_MAX) { refused.push({ file: "deposits", line: ln, id, reason: "date outside the window this page knows the federal holiday calendar for" }); continue; }
+      if (amt === null || amt < 1) { refused.push({ file: "deposits", line: ln, id, reason: "amount unreadable: \u201C" + (row[di["amount"]] || "") + "\u201D" }); continue; }
+      const rec = { id, idL: id.toLowerCase(), line: ln, dateZ: dz, amount: amt, forId };
+      dRecs.push(rec);
+      if (!dSeen.has(rec.idL)) dSeen.set(rec.idL, []);
+      dSeen.get(rec.idL).push(rec);
+    }
+    const deposits = [];
+    for (const rec of dRecs) {
+      if (dSeen.get(rec.idL).length > 1) held.push({ file: "deposits", line: rec.line, id: rec.id, reason: "duplicate deposit id — all copies held" });
+      else deposits.push(rec);
+    }
+    return { payrolls, deposits, refused, held, payrollRows, depositRows };
+  }
+
+  // ---------- audit ----------
+  function audit(payrollCsv, depositCsv, settings) {
+    const S = Object.assign({}, DEF, settings || {});
+    const P = parse(payrollCsv, depositCsv);
+
+    let asOf = -Infinity;
+    for (const p of P.payrolls) asOf = Math.max(asOf, p.payZ);
+    for (const d of P.deposits) asOf = Math.max(asOf, d.dateZ);
+    if (!isFinite(asOf)) throw new Error("No readable rows in either file.");
+
+    const byId = new Map(P.payrolls.map(p => [p.idL, p]));
+    for (const p of P.payrolls) { p.due = dueDate(p.payZ, S.schedule); p.portions = []; p.allocated = 0; p.overpaid = 0; }
+
+    const parked = [];
+    const sorted = [...P.deposits].sort((a, b) => a.dateZ - b.dateZ || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const fifo = [...P.payrolls].sort((a, b) => a.payZ - b.payZ || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    let unapplied = 0;
+    for (const d of sorted) {
+      let rem = d.amount;
+      if (d.forId) {
+        const p = byId.get(d.forId.toLowerCase());
+        if (!p) { parked.push({ line: d.line, id: d.id, amount: d.amount, reason: "names a payday this file doesn't have (\u201C" + d.forId + "\u201D)" }); continue; }
+        const take = Math.min(rem, p.liability - p.allocated);
+        if (take > 0) { p.portions.push({ amount: take, dateZ: d.dateZ }); p.allocated += take; rem -= take; }
+        p.overpaid += rem;
+        continue;
+      }
+      if (S.match === "park") { parked.push({ line: d.line, id: d.id, amount: d.amount, reason: "no payday named — this page will not guess" }); continue; }
+      const order = S.match === "nearest"
+        ? [...fifo].filter(p => p.payZ <= d.dateZ).sort((a, b) => b.payZ - a.payZ || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0))
+        : fifo;
+      for (const p of order) {
+        if (rem <= 0) break;
+        const take = Math.min(rem, p.liability - p.allocated);
+        if (take > 0) { p.portions.push({ amount: take, dateZ: d.dateZ }); p.allocated += take; rem -= take; }
+      }
+      unapplied += rem;
+    }
+
+    const out = [];
+    let exposure = 0, smallStuffExposure = 0, outstanding = 0, overpaid = 0, allocated = 0;
+    for (const p of P.payrolls) {
+      overpaid += p.overpaid; allocated += p.allocated;
+      const remainder = p.liability - p.allocated;
+      const harbor = Math.max(10000, halfUpDiv(p.liability * 2, 100));
+      const portions = p.portions.map(x => {
+        const days = Math.max(0, x.dateZ - p.due);
+        const tier = tierOf(days);
+        return { amount: x.amount, date: iso(x.dateZ), daysLate: days, tierPct: tier, penalty: tier ? halfUpDiv(x.amount * tier, 100) : 0 };
+      });
+      let safeHarborRemainder = 0;
+      if (remainder > 0) outstanding += remainder;
+      let verdict, daysUntil = null;
+      const pastDue = p.due < asOf;
+      if (!pastDue) {
+        verdict = "NOT DUE YET"; daysUntil = p.due - asOf;
+      } else if (p.allocated === 0) {
+        verdict = "NEVER DEPOSITED";
+      } else if (remainder > 0 && remainder > harbor) {
+        verdict = "SHORT";
+      } else if (portions.some(x => x.daysLate > 0)) {
+        verdict = "LATE";
+        if (remainder > 0) safeHarborRemainder = remainder;
+      } else if (remainder > 0) {
+        verdict = "SAFE-HARBOR SHORT"; safeHarborRemainder = remainder;
+      } else {
+        verdict = "ON TIME";
+      }
+      if (pastDue && remainder > 0 && safeHarborRemainder === 0) {
+        const days = asOf - p.due, tier = tierOf(days);
+        portions.push({ amount: remainder, date: null, daysLate: days, tierPct: tier, penalty: tier ? halfUpDiv(remainder * tier, 100) : 0 });
+      }
+      const penalty = portions.reduce((s, x) => s + x.penalty, 0);
+      const worst = portions.reduce((w, x) => x.penalty > 0 && x.daysLate > (w ? w.daysLate : -1) ? x : w, null);
+      const smallStuff = penalty > 0 && penalty < S.floor;
+      if (smallStuff) smallStuffExposure += penalty; else exposure += penalty;
+      out.push({ id: p.id, payDate: iso(p.payZ), due: iso(p.due), liability: p.liability, allocated: p.allocated,
+        verdict, daysLate: worst ? worst.daysLate : 0, tierPct: worst ? worst.tierPct : 0, penalty,
+        smallStuff, portions, overpaid: p.overpaid, safeHarborRemainder, daysUntil });
+    }
+    out.sort((a, b) => b.penalty - a.penalty || (a.payDate < b.payDate ? -1 : a.payDate > b.payDate ? 1 : 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const comingDue = out.filter(x => x.verdict === "NOT DUE YET")
+      .sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+      .map(x => ({ id: x.id, payDate: x.payDate, due: x.due, liability: x.liability, allocated: x.allocated, daysUntil: x.daysUntil }));
+
+    parked.sort((a, b) => a.line - b.line); // SPEC: parked[] in file order
+    const totalLiability = P.payrolls.reduce((s, p) => s + p.liability, 0);
+    const keptDeposits = P.deposits.length; // SPEC pin: a PARKED deposit is a kept row
+    const totalDeposited = P.deposits.reduce((s, d) => s + d.amount, 0) - parked.reduce((s, d) => s + d.amount, 0);
+    const counts = {
+      payrollRows: P.payrollRows, depositRows: P.depositRows,
+      keptPayrolls: P.payrolls.length, keptDeposits,
+      refusedPayrolls: P.refused.filter(r => r.file === "payrolls").length,
+      refusedDeposits: P.refused.filter(r => r.file === "deposits").length,
+      heldPayrolls: P.held.filter(r => r.file === "payrolls").length,
+      heldDeposits: P.held.filter(r => r.file === "deposits").length,
+      parkedDeposits: parked.length,
+      onTime: out.filter(x => x.verdict === "ON TIME").length,
+      late: out.filter(x => x.verdict === "LATE").length,
+      short: out.filter(x => x.verdict === "SHORT").length,
+      never: out.filter(x => x.verdict === "NEVER DEPOSITED").length,
+      safeHarbor: out.filter(x => x.verdict === "SAFE-HARBOR SHORT").length,
+      notDueYet: comingDue.length,
+      smallStuff: out.filter(x => x.smallStuff).length,
+    };
+    const money = { totalLiability, totalDeposited, allocated, overpaid, unapplied,
+      parked: parked.reduce((s, d) => s + d.amount, 0), outstanding,
+      exposure, smallStuffExposure, exposureAll: exposure + smallStuffExposure };
+    const exposurePct_tenths = totalLiability ? pctTenths(exposure, totalLiability) : 0;
+
+    // ---- self-audit ----
+    const oneVerdictEach = out.length === P.payrolls.length;
+    const conservation = out.every(x => {
+      const alloc = x.portions.filter(q => q.date !== null).reduce((s, q) => s + q.amount, 0);
+      const outp = x.portions.filter(q => q.date === null).reduce((s, q) => s + q.amount, 0);
+      const notDueRem = x.verdict === "NOT DUE YET" ? x.liability - x.allocated : 0;
+      return alloc === x.allocated && alloc + outp + x.safeHarborRemainder + notDueRem === x.liability;
+    });
+    const exposureReadds = exposure + smallStuffExposure === out.reduce((s, x) => s + x.penalty, 0);
+    const depositConservation = totalDeposited === allocated + overpaid + unapplied;
+    const refP = counts.payrollRows ? pctTenths(counts.refusedPayrolls, counts.payrollRows) : 0;
+    const refD = counts.depositRows ? pctTenths(counts.refusedDeposits, counts.depositRows) : 0;
+    const refusalShare = Math.max(refP, refD);
+    const trusted = oneVerdictEach && conservation && exposureReadds && depositConservation && refusalShare <= 100;
+
+    let banner, bannerClass;
+    if (!trusted) {
+      banner = "DO NOT TRUST THIS AUDIT"; bannerClass = "red";
+    } else if (exposurePct_tenths > 10) {
+      banner = "DO NOT WAIT FOR THE NOTICE"; bannerClass = "red";
+    } else if (exposurePct_tenths > 5) {
+      banner = "WATCH THIS CALENDAR"; bannerClass = "amber";
+    } else { banner = "ON SCHEDULE"; bannerClass = "green"; }
+
+    return { asOf: iso(asOf), settings: S, counts, money, exposurePct_tenths,
+      payrolls: out, comingDue, parked, held: P.held, refused: P.refused,
+      selfAudit: { oneVerdictEach, conservation, exposureReadds, depositConservation,
+        refusalShare_tenths: refusalShare, trusted },
+      banner, bannerClass };
+  }
+
+  root.ENGINE = { audit, _cents: cents, _parseDate: parseDate, _dueDate: dueDate, _iso: iso,
+    _halfUpDiv: halfUpDiv, _pctTenths: pctTenths, _tierOf: tierOf };
+})(typeof window !== "undefined" ? window : (typeof module !== "undefined" ? module.exports : this));
+</script>
+<script>
+const SAMPLE_P = "Payroll,Pay Date,Tax Due\nP-01,2026-01-02,7904.12\nP-02,2026-01-16,8112.37\nP-03,2026-01-30,7855.90\nP-04,2026-02-13,8239.14\nP-05,2026-02-27,8012.60\nP-06,2026-03-13,8344.98\nP-07,2026-03-27,7966.83\nP-08,2026-04-10,8189.45\nP-09,2026-04-24,7877.31\nP-27,2026-02-30,8200.00\nP-10,2026-05-08,8421.66\nP-11,2026-05-22,8094.73\nP-12,2026-06-05,7935.28\nP-13,2026-06-19,8268.19\nP-14,2026-07-03,8582.04\nP-28,2026-03-20,pending\nP-15,2026-07-17,8046.51\nP-16,2026-07-31,8213.77\nP-17,2026-08-14,8129.40\nP-18,2026-08-28,8372.15\nP-19,2026-09-11,8203.68\nP-20,2026-09-25,7954.42\nP-21,2026-10-09,8287.31\nP-22,2026-10-23,8066.54\nP-23,2026-11-06,8319.26\nP-24,2026-11-20,8471.83\nP-25,2026-12-04,8395.07\nP-26,2026-12-18,8629.40\nP-30,2026-06-30,1850.00\n";
+const SAMPLE_D = "Deposit,Date,Amount,For\nD-0101,2026-01-05,7904.12,P-01\nD-0102,2026-01-20,8112.37,P-02\nD-0103,2026-02-02,8005.90,P-03\nD-0104,2026-02-17,8239.14,P-04\nD-0105,2026-03-02,8012.60,P-05\nD-0106,2026-03-16,8344.98,P-06\nD-0107,2026-03-30,7966.83,P-07\nD-0114,2026-03-30,1500.00,P-07\nD-0114,2026-03-30,1500.00,P-07\nD-0108,2026-04-13,8189.45,P-08\nD-0109,2026-04-30,7877.31,P-09\nD-0110,2026-05-11,8421.66,P-10\nD-0111,2026-05-26,8094.73,P-11\nD-0112,2026-06-08,7935.28,P-12\nD-0302,2026-07-07,-,\nD-0113,2026-06-22,8268.19,P-13\nD-0115,2026-07-06,8582.04,P-14\nD-0118,2026-07-07,1850.00,P-30\nD-0116,2026-07-20,8046.51,P-15\nD-0117,2026-08-03,8213.77,P-16\nD-0201,2026-08-28,8129.40,\nD-0202,2026-09-11,8372.15,\nD-0203,2026-10-09,16158.10,\nD-0301,11/3/2026,8200.00,\nD-0204,2026-10-23,8287.31,\nD-0205,2026-11-06,8066.54,\nD-0206,2026-11-12,8224.26,P-23\nD-0207,2026-12-04,8471.83,P-24\nD-0208,2026-11-20,512.00,P-99\n";
+const $=id=>document.getElementById(id);
+const money=c=>(c<0?"-$":"$")+Math.abs(c/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pctT=t=>(t<0?"-":"")+Math.floor(Math.abs(t)/10)+"."+(Math.abs(t)%10)+"%";
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+let A=null,B=null,LAST=null;
+function loaded(which,name,n){ $(which==="A"?"stateA":"stateB").textContent="✓ "+name+" · "+n+" rows"; $(which==="A"?"dropA":"dropB").classList.add("loaded"); $("run").disabled=!(A&&B); }
+function wire(input,drop,which){
+  const read=f=>f.text().then(t=>{ if(which==="A")A=t; else B=t; loaded(which,f.name,t.trim().split(/\r?\n/).length-1); });
+  $(input).addEventListener("change",e=>e.target.files[0]&&read(e.target.files[0]));
+  ["dragenter","dragover"].forEach(ev=>$(drop).addEventListener(ev,e=>{e.preventDefault();$(drop).classList.add("over")}));
+  ["dragleave","drop"].forEach(ev=>$(drop).addEventListener(ev,e=>{e.preventDefault();$(drop).classList.remove("over")}));
+  $(drop).addEventListener("drop",e=>e.dataTransfer.files[0]&&read(e.dataTransfer.files[0]));
+}
+wire("fileA","dropA","A"); wire("fileB","dropB","B");
+function settings(){ return { schedule:$("d_sched").value, match:$("d_match").value, floor:+$("d_floor").value }; }
+const DNAME=["Su","Mo","Tu","We","Th","Fr","Sa"];
+const MNAME=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function calWall(R){
+  // the quarter wall: the three months ending at asOf's month
+  const [ay,am]=R.asOf.split("-").map(Number);
+  const months=[];
+  for(let k=2;k>=0;k--){ let m=am-k,y=ay; if(m<1){m+=12;y--;} months.push([y,m]); }
+  const marks={}; const tails=[];
+  const put=(dstr,cls)=>{ (marks[dstr]=marks[dstr]||new Set()).add(cls); };
+  for(const p of R.payrolls){
+    put(p.payDate,"pay");
+    const landed=p.portions.filter(q=>q.date);
+    const allOn=p.verdict==="ON TIME"||p.verdict==="SAFE-HARBOR SHORT";
+    if(p.verdict==="NOT DUE YET") put(p.due,"due open");
+    else if(p.penalty>0||p.verdict==="NEVER DEPOSITED"||p.verdict==="SHORT") put(p.due,"due miss");
+    else put(p.due,"due");
+    for(const q of landed) put(q.date, q.daysLate>0?"landed late":"landed");
+    const inWall=d=>{const [y,m]=d.split("-").map(Number);return months.some(([yy,mm])=>yy===y&&mm===m);};
+    if(p.penalty>0&&inWall(p.due)){
+      const worst=p.portions.filter(q=>q.penalty>0).sort((a,b)=>b.daysLate-a.daysLate)[0];
+      tails.push(`${p.id} · circled ${p.due}: ${worst.date?`money landed ${worst.date}`:"still empty"} — <b>${worst.daysLate} day${worst.daysLate===1?"":"s"} → ${worst.tierPct}% → ${money(p.penalty)}</b>`);
+    }
+  }
+  let html='<div class="months">';
+  for(const [y,m] of months){
+    const first=new Date(Date.UTC(y,m-1,1)).getUTCDay();
+    const dim=new Date(Date.UTC(y,m,0)).getUTCDate();
+    html+=`<div class="month"><h4>${MNAME[m-1]} ${y}</h4><div class="mgrid">`;
+    html+=DNAME.map(d=>`<div class="dh">${d}</div>`).join("");
+    for(let i=0;i<first;i++) html+='<div class="cell off"></div>';
+    for(let d=1;d<=dim;d++){
+      const ds=`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+      const wd=(first+d-1)%7;
+      const cls=["cell",(wd===0||wd===6)?"we":"",...(marks[ds]||[])].join(" ").trim();
+      html+=`<div class="${cls}">${d}</div>`;
+    }
+    html+='</div></div>';
+  }
+  html+='</div><div class="keys"><span><i class="k-dot"></i> payday</span><span><i class="k-ring"></i> deposit due — met</span><span><i class="k-ringbad"></i> deposit due — missed</span><span><i class="k-land"></i> money landed on time</span><span><i class="k-landlate"></i> money landed late</span></div>';
+  if(tails.length) html+='<ul class="tails">'+tails.map(t=>`<li>${t}</li>`).join("")+'</ul>';
+  return html;
+}
+function run(){
+  if(!A||!B){alert("Paste both files (or load the sample business).");return;}
+  let R;
+  try{ R=window.ENGINE.audit(A,B,settings()); }catch(e){ alert(e.message); return; }
+  LAST=R;
+  const icon=R.bannerClass==="green"?"✓":"!";
+  const bcls=R.bannerClass==="green"?"good":R.bannerClass==="amber"?"amber":"bad";
+  const withheld=!R.selfAudit.trusted;
+  const sub=withheld
+    ? `This copy of the deposit log cannot be read responsibly (${(R.selfAudit.refusalShare_tenths/10).toFixed(1)}% of rows refused, or a self-check failed). Findings are withheld — re-export the file and run it again.`
+    : `${money(R.money.exposure)} of failure-to-deposit exposure on ${money(R.money.totalLiability)} of ${R.counts.keptPayrolls}-payday liability (${pctT(R.exposurePct_tenths)}), as the files stand on ${R.asOf}.`;
+  let h=`<div class="banner ${bcls} fade" id="banner"><div class="ic">${icon}</div><div><h2>${esc(R.banner)}</h2><p>${esc(sub)}</p></div></div>`;
+  if(withheld){
+    h+=`<div class="sec"><h2>Rows it refused to guess at</h2><span class="n" id="refN">${R.refused.length} refused · ${R.held.length} held</span></div>
+    <ul class="card list" id="refused">${R.refused.map(x=>`<li><code>${esc(x.file)} ${x.line}</code>${esc(x.id)} — ${esc(x.reason)}</li>`).join("")}
+    ${R.held.map(x=>`<li><code>${esc(x.file)} ${x.line}</code>${esc(x.id)} — ${esc(x.reason)}</li>`).join("")}</ul>`;
+    $("out").innerHTML=h; $("csv").disabled=true; $("print").disabled=false; window.__done=true; return;
+  }
+  const upcoming=R.comingDue.length?`${R.comingDue.length} deposit${R.comingDue.length===1?"":"s"} coming due — nearest in ${R.comingDue[0].daysUntil} day${R.comingDue[0].daysUntil===1?"":"s"}`:"nothing pending";
+  h+=`<div class="kpis fade" id="kpis">
+    <div class="card kpi hot"><div class="k">Penalty exposure</div><div class="v" id="k_exp">${money(R.money.exposure)}</div><div class="d">${pctT(R.exposurePct_tenths)} of the year's liability${R.money.smallStuffExposure?` · ${money(R.money.smallStuffExposure)} more on the shelf`:""}</div></div>
+    <div class="card kpi"><div class="k">Deposited on time</div><div class="v" id="k_ontime">${R.counts.onTime}</div><div class="d">of ${R.counts.keptPayrolls} paydays · ${R.counts.late} late · ${R.counts.short} short · ${R.counts.never} never</div></div>
+    <div class="card kpi"><div class="k">Still outstanding</div><div class="v" id="k_out">${money(R.money.outstanding)}</div><div class="d">liability no deposit has covered</div></div>
+    <div class="card kpi"><div class="k">Coming due</div><div class="v" id="k_due">${R.counts.notDueYet}</div><div class="d">${esc(upcoming)}</div></div>
+  </div>`;
+  h+=`<div class="sec"><h2>The quarter wall</h2><span class="n">paydays, due dates and landings — last three months</span></div>
+  <div class="card wall fade" id="cal">${calWall(R)}</div>`;
+  const findings=R.payrolls.filter(p=>p.penalty>0||["NEVER DEPOSITED","SHORT"].includes(p.verdict));
+  const chip=v=>v==="NEVER DEPOSITED"?["NEVER","bad"]:v==="SHORT"?["SHORT","bad"]:v==="LATE"?["LATE","warn"]:v==="SAFE-HARBOR SHORT"?["HARBOR","info"]:v==="NOT DUE YET"?["COMING DUE","dim"]:["ON TIME","good"];
+  h+=`<div class="sec"><h2>Every payday, judged</h2><span class="n" id="tblN">${findings.length} with money attached</span></div>
+  <div class="card tablewrap fade"><table id="tbl"><thead><tr><th>Payday</th><th>Verdict</th><th>Why</th><th style="text-align:right">Tier</th><th style="text-align:right">Penalty</th></tr></thead><tbody>
+  ${R.payrolls.map(p=>{
+    const c=chip(p.verdict);
+    const why=p.verdict==="NOT DUE YET"?`due ${p.due} — in ${p.daysUntil} day${p.daysUntil===1?"":"s"}`
+      :p.verdict==="NEVER DEPOSITED"?`due ${p.due}; nothing has landed — ${p.daysLate} days and counting`
+      :p.verdict==="SHORT"?`due ${p.due}; ${money(p.liability-p.allocated)} still missing after ${money(p.allocated)} landed`
+      :p.verdict==="LATE"?`due ${p.due}; money landed ${p.portions.filter(q=>q.date&&q.daysLate>0).map(q=>q.date).join(", ")} — ${p.daysLate} day${p.daysLate===1?"":"s"} past`
+      :p.verdict==="SAFE-HARBOR SHORT"?`due ${p.due}; ${money(p.safeHarborRemainder)} short — inside the IRS shortfall safe harbor; make it up with the next deposit`
+      :`due ${p.due}; in full, on the calendar`;
+    return `<tr><td><code>${esc(p.id)}</code><div class="why">paid ${esc(p.payDate)} · ${money(p.liability)}</div></td>
+      <td><span class="chip ${c[1]}">${c[0]}</span>${p.smallStuff?' <span class="chip dim">SHELVED</span>':''}${p.overpaid?' <span class="chip info">CREDIT</span>':''}</td>
+      <td>${esc(why)}${p.overpaid?`<div class="why">${money(p.overpaid)} deposited over the liability — your credit, not a penalty</div>`:""}</td>
+      <td class="num">${p.tierPct?p.tierPct+"%":"—"}</td><td class="num">${p.penalty?money(p.penalty):"—"}</td></tr>`;
+  }).join("")}</tbody></table></div>`;
+  h+=`<div class="sec"><h2>Coming due</h2><span class="n">settle these before they join the table above</span></div>
+  <ul class="card list" id="coming">${R.comingDue.length?R.comingDue.map(x=>`<li><code>${esc(x.id)}</code>due <b>&nbsp;${esc(x.due)}&nbsp;</b> (${x.daysUntil} day${x.daysUntil===1?"":"s"}) — ${money(x.liability-x.allocated)} of ${money(x.liability)} still to send</li>`).join(""):'<li>Nothing pending.</li>'}</ul>`;
+  h+=`<div class="grid2" style="margin-top:14px"><div>
+    <div class="sec"><h2>Rows it refused to guess at</h2><span class="n" id="refN">${R.refused.length} refused · ${R.held.length} held · ${R.parked.length} parked</span></div>
+    <ul class="card list" id="refused">
+    ${R.refused.map(x=>`<li><code>${esc(x.file)} ${x.line}</code>${esc(x.id)} — ${esc(x.reason)}</li>`).join("")}
+    ${R.held.map(x=>`<li><code>${esc(x.file)} ${x.line}</code>${esc(x.id)} — ${esc(x.reason)}</li>`).join("")}
+    ${R.parked.map(x=>`<li><code>deposits ${x.line}</code>${esc(x.id)} · ${money(x.amount)} — ${esc(x.reason)}</li>`).join("")}
+    </ul></div>
+    <div><div class="sec"><h2>Self-audit</h2><span class="n">every run</span></div>
+    <div class="card audit" id="audit">
+      <span class="chip ${R.selfAudit.oneVerdictEach?"good":"bad"}">one verdict per payday ${R.selfAudit.oneVerdictEach?"✓":"✗"}</span>
+      <span class="chip ${R.selfAudit.conservation?"good":"bad"}">every liability re-adds to the cent ${R.selfAudit.conservation?"✓":"✗"}</span>
+      <span class="chip ${R.selfAudit.exposureReadds?"good":"bad"}">exposure re-adds ${R.selfAudit.exposureReadds?"✓":"✗"}</span>
+      <span class="chip ${R.selfAudit.depositConservation?"good":"bad"}">deposits = applied + credit + unapplied ${R.selfAudit.depositConservation?"✓":"✗"}</span>
+      <span class="chip ${R.selfAudit.refusalShare_tenths<=100?"good":"bad"}">refusals ${(R.selfAudit.refusalShare_tenths/10).toFixed(1)}% ≤ 10%</span>
+    </div></div></div>`;
+  $("out").innerHTML=h;
+  $("csv").disabled=$("print").disabled=false;
+  window.__done=true;
+}
+$("sample").addEventListener("click",()=>{ A=SAMPLE_P;B=SAMPLE_D; loaded("A","sample-payrolls.csv",A.trim().split(/\r?\n/).length-1); loaded("B","sample-deposits.csv",B.trim().split(/\r?\n/).length-1); $("fict").style.display="block"; window.__done=false; run(); });
+$("run").addEventListener("click",()=>{window.__done=false;run();});
+for(const id of ["d_sched","d_match","d_floor"]) $(id).addEventListener("change",()=>{ if(LAST){window.__done=false;run();} });
+$("csv").addEventListener("click",()=>{ if(!LAST)return;
+  const rows=[["payday","pay date","liability","due","verdict","days late","tier","penalty","shelved"]]
+    .concat(LAST.payrolls.map(p=>[p.id,p.payDate,(p.liability/100).toFixed(2),p.due,p.verdict,p.daysLate,p.tierPct?p.tierPct+"%":"",(p.penalty/100).toFixed(2),p.smallStuff?"yes":""]));
+  const blob=new Blob([rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n")],{type:"text/csv"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="deposit_warden_findings.csv"; a.click(); });
+$("print").addEventListener("click",()=>window.print());
+$("theme").onclick=()=>{const r=document.documentElement; r.dataset.theme=(r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches))?"light":"dark";};
+window.__loaded=true;
+</script>
+</body>
+</html>

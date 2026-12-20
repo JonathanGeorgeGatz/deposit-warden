@@ -1,0 +1,48 @@
+THE DEPOSIT WARDEN — the exact prompts from the episode, word for word.
+
+This episode ran contract-first: the rulebook (SPEC.md, in this folder) was written before any
+code, and the finished page was built from it. The two numbered prompts below are the builds the
+episode holds up against it — both kept runnable (v1.html, v2.html) because their failures are
+the reason the contract exists.
+
+================================ PROMPT 1 (the lazy ask — becomes v1) ================================
+
+I run a small machine shop. Here are two CSV exports: my payroll register's federal tax summary
+(Payroll, Pay Date, Tax Due) and my bank's deposit log (Deposit, Date, Amount, For). Build me a
+single HTML page that checks whether my payroll tax deposits are all paid up.
+
+================================ PROMPT 2 (the overcorrection — becomes v2) ================================
+
+Your first version only compared totals. Payroll tax deposits have DEADLINES. Rebuild it strict:
+compute every deposit's due date under the IRS semiweekly rule (Wednesday-to-Friday paydays are
+due the following Wednesday, all other days the following Friday), count every day a deposit ran
+late, apply the failure-to-deposit penalty to every late one, flag every shortfall, and estimate
+my total federal exposure. Do not let anything slide.
+
+================================ PROMPT 3 (the contract — becomes tool.html) ================================
+
+Discard both drafts. SPEC.md, attached, is the contract; build exactly what it says and nothing
+it doesn't. The parts the last version got wrong are spelled out there:
+
+- Due dates roll FORWARD past weekends and federal legal holidays (the fifteen dates are listed
+  in the spec — including DC Emancipation Day). A deposit the law calls on time is never flagged.
+- The penalty tiers are the statutory ones only: 2% at 1-5 days late, 5% at 6-15, 10% past 15.
+  The 15% tier exists only after an IRS notice, so the page must refuse to speculate about it.
+- A shortfall within the IRS safe harbor (the larger of $100 or 2% of the deposit) is shelved
+  with a make-it-up note, not fined. A payday with NO deposit gets no harbor.
+- All money in integer cents, one written rounding rule. Refuse what you can't read, out loud,
+  with the row number: impossible dates, unreadable amounts, duplicate ids (hold every copy).
+- A payment naming a payday that isn't in the file is parked and listed — never guessed at.
+- One verdict per payday, worst first. The page audits itself every run (one verdict each,
+  every liability re-adds to the cent, deposits = applied + credit + unapplied, refusals under
+  ten percent) and prints DO NOT TRUST THIS AUDIT with findings withheld when any check fails.
+
+=========================== THE SECOND OPINION ===========================
+
+The same contract then went to a second builder: checker.py in this folder is the identical
+rulebook implemented again in Python, from the document alone, by a session that never saw the
+page's code. Their first head-to-heads disagreed, every disagreement traced to three sentences —
+two the contract had never written, one a plain bug in the page — and after two sentences were
+added and one bug fixed, the rematch compared 80,749 values across 215 runs with zero
+disagreements. When two strangers do the same arithmetic and match, you can start trusting the
+arithmetic. Run it yourself: python3 checker.py sample/payrolls.csv sample/deposits.csv
